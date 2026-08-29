@@ -232,12 +232,10 @@ Watch the Inngest dashboard for at least two runs approximately one minute apart
 Every day at 08:00:
 
 ```text
+Every day at 08:00:
 0 8 * * *
-```
 
 Every Sunday at 22:00:
-
-```text
 0 22 * * 0
 ```
 
