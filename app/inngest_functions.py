@@ -6,19 +6,10 @@ from app.main import reports
 
 inngest = inngest.Inngest(app_id="report-api")
 
-
-@inngest.create_function(
-    fn_id="say-hello",
-    trigger=inngest.TriggerEvent(event="test/hello"),
-)
-async def say_hello(ctx: inngest.Context):
-    await ctx.step.sleep("wait-5-seconds", 5)
-    return "Hello from the background!"
-
-
 @inngest.create_function(
     fn_id="make-report",
     trigger=inngest.TriggerEvent(event="report/requested"),
+    retries=2,
 )
 async def make_report(ctx: inngest.Context):
     event = ctx.event
@@ -36,6 +27,9 @@ async def make_report(ctx: inngest.Context):
     )
 
     async def build_report():
+        if topic == "fail":
+            raise RuntimeError("The report oven is broken!")
+
         result = f"Report generated successfully for topic: {topic}"
 
         reports[report_id]["status"] = "done"
