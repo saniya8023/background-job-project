@@ -1,4 +1,4 @@
-# Assignment 7 — Your First Background Job
+## First Background Job
 
 A small FastAPI API demonstrating background jobs, status polling, retries, and cron scheduling with Inngest.
 
