@@ -7,12 +7,11 @@ from app.inngest_functions import inngest
 
 app = FastAPI(title="Background Job Report API")
 
+reports = {}
+
 
 class ReportRequest(BaseModel):
     topic: str | None = None
-
-
-reports: dict[str, dict] = {}
 
 
 @app.get("/health")
@@ -26,6 +25,7 @@ async def create_report(request: ReportRequest):
         raise HTTPException(status_code=400, detail="topic is required")
 
     report_id = str(uuid4())
+
     reports[report_id] = {
         "id": report_id,
         "topic": request.topic,
@@ -35,11 +35,17 @@ async def create_report(request: ReportRequest):
     await inngest.send(
         inngest.Event(
             name="report/requested",
-            data={"id": report_id, "topic": request.topic},
+            data={
+                "id": report_id,
+                "topic": request.topic,
+            },
         )
     )
 
-    return {"id": report_id, "status": "pending"}
+    return {
+        "id": report_id,
+        "status": "pending",
+    }
 
 
 @app.get("/reports/{report_id}")
@@ -47,6 +53,9 @@ async def get_report(report_id: str):
     report = reports.get(report_id)
 
     if report is None:
-        raise HTTPException(status_code=404, detail="report not found")
+        raise HTTPException(
+            status_code=404,
+            detail="report not found",
+        )
 
     return report
